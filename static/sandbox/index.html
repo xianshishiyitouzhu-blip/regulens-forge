@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ReguLens Forge — GxP Compliance &amp; CAPA Copilot for Confluence &amp; JSM</title>
+  <meta name="description" content="Interactive sandbox for ReguLens Forge: Atlassian Forge, Rovo Agent, and MCP compliance copilot for regulated life sciences, MedTech, and GxP manufacturing teams.">
+  <link rel="icon" type="image/svg+xml" href="./regulens-mark.svg">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="disclaimer-bar" role="region" aria-label="Demo workspace notice">
+    <div class="container disclaimer-inner">
+      <span>
+        <strong>Synthetic Demo Sandbox:</strong> Simulated workspace <code>velobio-demo.atlassian.net</code> (VeloBio Therapeutics — fictional life-sciences fixtures). Runs the exact zero-dependency deterministic engine &amp; FIPS 180-4 SHA-256 ledger used by the Atlassian Forge app and MCP server.
+      </span>
+      <button type="button" id="btn-reset-top" class="btn-ghost-xs">Reset Demo State</button>
+    </div>
+  </div>
+
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <img src="./regulens-mark.svg" alt="ReguLens Forge mark" width="38" height="38" class="brand-icon">
+        <div>
+          <div class="brand-title-row">
+            <h1>ReguLens Forge</h1>
+            <span class="badge badge-teal">Atlassian Forge</span>
+            <span class="badge badge-blue">Rovo + MCP</span>
+          </div>
+          <p class="brand-sub">Specialized Industries &middot; GxP SOP Drift, JSM CAPA Readiness &amp; 21 CFR Part 11 Evidence Chains</p>
+        </div>
+      </div>
+
+      <div class="header-meta">
+        <div class="date-control">
+          <label for="ref-date-input">Audit Date</label>
+          <input type="date" id="ref-date-input" value="2026-12-06">
+        </div>
+        <div id="ledger-pill-header" class="status-pill status-ok" title="SHA-256 chain verification status">
+          Ledger Verified
+        </div>
+      </div>
+    </div>
+
+    <nav class="tab-bar" aria-label="Forge app views">
+      <div class="container tab-list" role="tablist">
+        <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="overview">
+          <span class="tab-tag">Confluence</span> Overview &amp; Graph
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="sops">
+          <span class="tab-tag">Byline</span> SOP Audits &amp; Drift Lab
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="capas">
+          <span class="tab-tag">JSM Queue</span> CAPA Gate
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="ledger">
+          <span class="tab-tag">Forge KVS</span> Part 11 Ledger
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="rovo">
+          <span class="tab-tag">Rovo</span> QA Agent
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="mcp">
+          <span class="tab-tag">MCP</span> Tools &amp; Export
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container main-content">
+    <div id="toast-banner" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- TAB 1: OVERVIEW & TRACEABILITY -->
+    <section id="tab-overview" class="tab-panel active" role="tabpanel">
+      <div class="section-head">
+        <div>
+          <h2>Site GxP Compliance Posture</h2>
+          <p class="muted">Real-time synthesis across Confluence controlled SOPs, Jira Service Management CAPAs, and Forge KVS electronic attestations.</p>
+        </div>
+        <div id="framework-filters" class="chip-row" aria-label="Filter by regulatory framework"></div>
+      </div>
+
+      <div id="kpi-grid" class="kpi-grid"></div>
+
+      <div class="grid-2">
+        <article class="card">
+          <div class="card-head">
+            <h3>Regulatory Framework Readiness</h3>
+            <span class="chip-muted">FDA 2026 QMSR + ISO 13485:2016</span>
+          </div>
+          <div id="framework-chart" class="svg-host"></div>
+          <p class="card-footnote">Clause weights aggregate live control status across periodic review windows, training completion (&ge;95%), draft drift, CAPA linkage, and Part 11 attestations.</p>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h3>ISO 14971 Risk Matrix (S &times; O &times; D)</h3>
+            <span class="chip-muted">Critical &ge; 200 RPN</span>
+          </div>
+          <div id="rpn-matrix-chart" class="svg-host"></div>
+          <p class="card-footnote">Plots active JSM CAPAs, Deviations, and Change Controls by Severity vs. Occurrence (bubble radius scaled by Detection rating).</p>
+        </article>
+      </div>
+
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h3>Cross-Product Entity Traceability Graph</h3>
+            <p class="muted-sm">Teamwork Graph aligned ARI mapping: JSM Records &rarr; Confluence SOPs &larr; SHA-256 Ledger Attestations. Click any node to inspect.</p>
+          </div>
+          <span id="graph-counts" class="chip-muted"></span>
+        </div>
+        <div id="traceability-graph" class="svg-host svg-scroll"></div>
+      </article>
+    </section>
+
+    <!-- TAB 2: SOP AUDITS & DRIFT LAB -->
+    <section id="tab-sops" class="tab-panel" role="tabpanel">
+      <div class="section-head">
+        <div>
+          <h2>Confluence Controlled SOP Register &amp; Live Drift Lab</h2>
+          <p class="muted">Mirrors the <code>confluence:contentBylineItem</code> audit view and <code>avi:confluence:updated:page</code> drift detector.</p>
+        </div>
+      </div>
+
+      <article class="card table-card">
+        <div class="table-wrap">
+          <table class="data-table" id="sop-table">
+            <thead>
+              <tr>
+                <th>SOP ID</th>
+                <th>Document Title</th>
+                <th>Frameworks</th>
+                <th>Version</th>
+                <th>Training</th>
+                <th>Next Review</th>
+                <th>Drift Verdict</th>
+                <th>Score</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="sop-table-body"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <div id="sop-detail-panel" class="stack-lg"></div>
+    </section>
+
+    <!-- TAB 3: JSM CAPA GATE -->
+    <section id="tab-capas" class="tab-panel" role="tabpanel">
+      <div class="section-head">
+        <div>
+          <h2>Jira Service Management CAPA &amp; Change Control Gate</h2>
+          <p class="muted">Enforces ISO 14971 RPN tiering, root-cause rigor, linked SOP drift checks, and <strong>21 CFR &sect;11.10(g) Separation of Duties</strong>.</p>
+        </div>
+      </div>
+
+      <div id="capa-grid" class="capa-grid"></div>
+
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h3>Approval-Gated CAPA Escalation (<code>draft-capa-escalation</code>)</h3>
+            <p class="muted-sm">Two-stage safety gate: always preview <code>dryRun: true</code> first; committing requires explicit human QA confirmation and an independent reviewer.</p>
+          </div>
+          <span class="badge badge-amber">Write-Gated</span>
+        </div>
+
+        <form id="escalation-form" class="form-grid">
+          <div class="field">
+            <label for="esc-sop">Affected Confluence SOP</label>
+            <select id="esc-sop" required></select>
+          </div>
+          <div class="field field-span-2">
+            <label for="esc-title">Escalation Summary</label>
+            <input type="text" id="esc-title" required value="Quarantine unapproved cold-chain tolerance broadening in SOP-MFG-104 v4.3-draft">
+          </div>
+          <div class="field">
+            <label for="esc-initiator">Initiator User ID</label>
+            <input type="text" id="esc-initiator" required value="u-elena-rostova">
+          </div>
+          <div class="field">
+            <label for="esc-reviewer">Independent QA Reviewer ID</label>
+            <input type="text" id="esc-reviewer" required value="u-marcus-chen">
+          </div>
+          <div class="field">
+            <label for="esc-rca">Root-Cause Method</label>
+            <select id="esc-rca">
+              <option value="5-Why">5-Why</option>
+              <option value="Ishikawa (Fishbone)">Ishikawa (Fishbone)</option>
+              <option value="FMEA">FMEA</option>
+              <option value="Fault Tree Analysis">Fault Tree Analysis</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="esc-sev">Severity (1&ndash;10)</label>
+            <input type="number" id="esc-sev" min="1" max="10" value="9">
+          </div>
+          <div class="field">
+            <label for="esc-occ">Occurrence (1&ndash;10)</label>
+            <input type="number" id="esc-occ" min="1" max="10" value="5">
+          </div>
+          <div class="field">
+            <label for="esc-det">Detection (1&ndash;10)</label>
+            <input type="number" id="esc-det" min="1" max="10" value="7">
+          </div>
+          <div class="field field-span-3 checkbox-row">
+            <label class="checkbox-label">
+              <input type="checkbox" id="esc-confirm">
+              <span>I confirm human QA authorization to persist this CAPA ticket to Forge KVS (<code>approvalConfirmed: true</code>).</span>
+            </label>
+          </div>
+          <div class="field field-span-3 action-row">
+            <button type="button" id="btn-esc-preview" class="btn-secondary">Preview Dry-Run (dryRun: true)</button>
+            <button type="button" id="btn-esc-sod-test" class="btn-outline-danger">Test SoD Self-Review Block</button>
+            <button type="submit" id="btn-esc-commit" class="btn-primary">Commit CAPA to KVS</button>
+          </div>
+        </form>
+
+        <pre id="escalation-output" class="code-box hidden"></pre>
+      </article>
+    </section>
+
+    <!-- TAB 4: PART 11 LEDGER -->
+    <section id="tab-ledger" class="tab-panel" role="tabpanel">
+      <div class="section-head">
+        <div>
+          <h2>21 CFR Part 11 SHA-256 Hash-Chained Evidence Ledger</h2>
+          <p class="muted">Every electronic attestation seals <code>documentHash</code>, printed signer metadata, approval meaning, UTC timestamp, and <code>prevHash</code> using FIPS 180-4 SHA-256.</p>
+        </div>
+        <div class="action-row">
+          <button type="button" id="btn-tamper-sim" class="btn-outline-danger">Simulate 1-Byte Tamper (Seq #2)</button>
+          <button type="button" id="btn-ledger-restore" class="btn-secondary">Restore Verified Chain</button>
+        </div>
+      </div>
+
+      <div id="ledger-status-banner" class="alert-banner"></div>
+      <div id="ledger-chain-list" class="chain-list"></div>
+
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h3>Record Electronic Attestation (<code>record-esign-attestation</code>)</h3>
+            <p class="muted-sm">Captures 21 CFR &sect;11.50(a) signature manifestations and blocks author self-approval under &sect;11.10(g) even when confirmed.</p>
+          </div>
+          <span class="badge badge-teal">SHA-256 Chained</span>
+        </div>
+
+        <form id="attest-form" class="form-grid">
+          <div class="field">
+            <label for="att-target">Target Record</label>
+            <select id="att-target" required></select>
+          </div>
+          <div class="field">
+            <label for="att-preset">Quick Signer Preset</label>
+            <select id="att-preset">
+              <option value="custom">Independent QA &mdash; Dr. Marcus Chen</option>
+              <option value="elena">QA Director &mdash; Elena Rostova</option>
+              <option value="self-trap">Test Trap: Same User as Target Author (SoD Block)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="att-meaning">Signature Meaning (&sect;11.50)</label>
+            <select id="att-meaning">
+              <option value="Independent QA Review">Independent QA Review</option>
+              <option value="Change Control Approval">Change Control Approval</option>
+              <option value="Regulatory Release">Regulatory Release</option>
+              <option value="Authorship">Authorship</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="att-signer-id">Signer ID</label>
+            <input type="text" id="att-signer-id" required value="u-marcus-chen">
+          </div>
+          <div class="field">
+            <label for="att-signer-name">Printed Full Name</label>
+            <input type="text" id="att-signer-name" required value="Dr. Marcus Chen">
+          </div>
+          <div class="field">
+            <label for="att-signer-role">Organizational Role</label>
+            <input type="text" id="att-signer-role" required value="VP Quality Assurance">
+          </div>
+          <div class="field field-span-3">
+            <label for="att-rationale">Auditable Rationale</label>
+            <input type="text" id="att-rationale" required value="Verified document revision digest, periodic review controls, and regulatory clause evidence.">
+          </div>
+          <div class="field field-span-3 checkbox-row">
+            <label class="checkbox-label">
+              <input type="checkbox" id="att-confirm">
+              <span>I attest that this electronic signature carries the meaning selected above (<code>approvalConfirmed: true</code>).</span>
+            </label>
+          </div>
+          <div class="field field-span-3 action-row">
+            <button type="submit" class="btn-primary">Sign &amp; Seal to SHA-256 Ledger</button>
+          </div>
+        </form>
+
+        <pre id="attest-output" class="code-box hidden"></pre>
+      </article>
+    </section>
+
+    <!-- TAB 5: ROVO AGENT -->
+    <section id="tab-rovo" class="tab-panel" role="tabpanel">
+      <div class="section-head">
+        <div>
+          <h2>Rovo Agent &mdash; ReguLens GxP Auditor</h2>
+          <p class="muted">Simulates <code>modules.rovo:agent</code> invoking our 3 registered <code>rovo:skill</code> playbooks with live, deterministic tool-call traces.</p>
+        </div>
+      </div>
+
+      <div class="skill-cards-row">
+        <div class="mini-card">
+          <span class="badge badge-teal">rovo:skill</span>
+          <strong>sop-drift-auditor</strong>
+          <p><code>audit-sop-compliance</code>, <code>detect-sop-drift</code></p>
+        </div>
+        <div class="mini-card">
+          <span class="badge badge-blue">rovo:skill</span>
+          <strong>capa-root-cause-reviewer</strong>
+          <p><code>evaluate-capa-readiness</code>, <code>draft-capa-escalation</code></p>
+        </div>
+        <div class="mini-card">
+          <span class="badge badge-indigo">rovo:skill</span>
+          <strong>part11-evidence-bundler</strong>
+          <p><code>get-site-compliance-overview</code>, <code>record-esign-attestation</code>, <code>export-audit-bundle</code></p>
+        </div>
+      </div>
+
+      <article class="card chat-shell">
+        <div class="starters-row" id="rovo-starters">
+          <button type="button" class="starter-chip" data-prompt="Summarize our site GxP compliance posture and open critical CAPAs.">Summarize site GxP posture</button>
+          <button type="button" class="starter-chip" data-prompt="Check SOP-MFG-104 for normative-verb or cold-chain tolerance drift.">Check SOP-MFG-104 drift</button>
+          <button type="button" class="starter-chip" data-prompt="Audit CAPA-2026-042 for ISO 14971 RPN and separation-of-duties blockers.">Audit CAPA-2026-042 SoD</button>
+          <button type="button" class="starter-chip" data-prompt="Draft a CAPA escalation for SOP-MFG-104 drift.">Draft CAPA escalation (dry-run)</button>
+          <button type="button" class="starter-chip" data-prompt="Verify our SHA-256 Part 11 evidence ledger and export a Markdown inspection packet.">Verify ledger &amp; export packet</button>
+        </div>
+
+        <div id="chat-feed" class="chat-feed" aria-live="polite"></div>
+
+        <form id="chat-form" class="chat-input-row">
+          <input type="text" id="chat-input" placeholder="Ask about any SOP (e.g. SOP-QA-405), CAPA (e.g. DEV-2026-118), drift, ledger, or export..." autocomplete="off" required>
+          <button type="submit" class="btn-primary">Run Agent</button>
+        </form>
+      </article>
+    </section>
+
+    <!-- TAB 6: MCP & EXPORT -->
+    <section id="tab-mcp" class="tab-panel" role="tabpanel">
+      <div class="section-head">
+        <div>
+          <h2>Rovo MCP Tool Explorer &amp; Inspection Packet Export</h2>
+          <p class="muted">Mirrors <code>modules.rovo:mcp</code> (<code>ReguLens Compliance MCP</code>) and standalone JSON-RPC 2.0 server (<code>src/mcp-server.mjs</code>).</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <article class="card">
+          <div class="card-head">
+            <h3>Interactive MCP JSON-RPC 2.0 Tester</h3>
+            <span class="badge badge-blue">2025-03-26</span>
+          </div>
+          <div class="stack-sm">
+            <div class="field">
+              <label for="mcp-tool-select">Tool (<code>tools/call</code>)</label>
+              <select id="mcp-tool-select"></select>
+            </div>
+            <div class="field">
+              <label for="mcp-args-input">JSON Arguments</label>
+              <textarea id="mcp-args-input" rows="7" class="mono-textarea"></textarea>
+            </div>
+            <div class="action-row">
+              <button type="button" id="btn-mcp-run" class="btn-primary">Invoke MCP Tool</button>
+              <button type="button" id="btn-mcp-list" class="btn-secondary">Send tools/list</button>
+            </div>
+            <div class="field">
+              <label>JSON-RPC 2.0 Response Envelope</label>
+              <pre id="mcp-response" class="code-box code-tall"></pre>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h3>Inspector-Ready Audit Bundle Export</h3>
+            <span class="badge badge-teal">Formula-Safe CSV</span>
+          </div>
+          <p class="muted-sm">Generates deterministic compliance packets embedding live SHA-256 ledger verification proof. CSV exports neutralize spreadsheet formula injection (<code>= + - @</code>).</p>
+          <div class="action-row export-btn-row">
+            <button type="button" class="btn-secondary" data-export="markdown">Preview Markdown</button>
+            <button type="button" class="btn-secondary" data-export="json">Preview JSON</button>
+            <button type="button" class="btn-secondary" data-export="csv">Preview CSV</button>
+            <button type="button" id="btn-download-export" class="btn-primary">Download File</button>
+          </div>
+          <div id="export-meta" class="export-meta muted-sm"></div>
+          <pre id="export-preview" class="code-box code-tall"></pre>
+        </article>
+      </div>
+
+      <article class="card">
+        <div class="card-head">
+          <h3>Connect External MCP Clients (Claude, Cursor, VS Code)</h3>
+          <span class="chip-muted">Cloud Forge Endpoint + Local Stdio</span>
+        </div>
+        <div class="grid-2">
+          <div>
+            <p class="muted-sm"><strong>Atlassian Cloud Hosted MCP</strong> (after <code>forge deploy &amp; install</code> + Admin Connected Apps enable):</p>
+            <pre class="code-box">{
+  "mcpServers": {
+    "regulens-forge-cloud": {
+      "url": "https://mcp.atlassian.com/forge/&lt;YOUR_FORGE_APP_UUID&gt;"
+    }
+  }
+}</pre>
+          </div>
+          <div>
+            <p class="muted-sm"><strong>Local Zero-Dependency Stdio MCP</strong> (works immediately without cloud credentials):</p>
+            <pre class="code-box">{
+  "mcpServers": {
+    "regulens-forge-local": {
+      "command": "node",
+      "args": ["src/mcp-server.mjs"]
+    }
+  }
+}</pre>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="container footer-inner">
+      <span><strong>ReguLens Forge</strong> v1.0.0 &middot; MIT License &middot; Built for Atlassian Codegeist 2026 (<em>Apps for Specialized Industries</em>).</span>
+      <span>Disclaimer: Assists qualified QA/RA specialists; does not constitute legal advice or certified GxP software validation.</span>
+    </div>
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

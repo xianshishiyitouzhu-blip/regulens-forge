@@ -1,0 +1,338 @@
+app:
+  # Replace with your registered Forge App ARI via `forge register` before deploying.
+  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  runtime:
+    name: nodejs22.x
+
+modules:
+  confluence:globalPage:
+    - key: regulens-command-center
+      title: ReguLens GxP Hub
+      resource: sandbox-ui
+      route: regulens-gxp
+      resolver:
+        function: ui-resolver
+      icon: resource:brand-icons;regulens-mark.svg
+
+  confluence:contentBylineItem:
+    - key: regulens-sop-byline
+      title: ReguLens SOP Status
+      tooltip: Inspect deterministic GxP compliance score, normative-verb drift, and Part 11 attestations.
+      resource: sandbox-ui
+      resolver:
+        function: ui-resolver
+      icon: resource:brand-icons;regulens-mark.svg
+
+  jiraServiceManagement:queuePage:
+    - key: regulens-capa-queue
+      title: CAPA Readiness Gate
+      resource: sandbox-ui
+      resolver:
+        function: ui-resolver
+      icon: resource:brand-icons;regulens-mark.svg
+
+  trigger:
+    - key: sop-updated-drift-trigger
+      function: on-confluence-page-updated
+      events:
+        - avi:confluence:updated:page
+    - key: capa-updated-gate-trigger
+      function: on-jira-issue-updated
+      events:
+        - avi:jira:updated:issue
+
+  rovo:agent:
+    - key: regulens-qa-agent
+      name: ReguLens GxP Auditor
+      description: Specialized regulatory quality agent for life sciences, MedTech, and regulated manufacturing across Confluence SOPs and JSM CAPAs.
+      prompt: >
+        You are ReguLens GxP Auditor, a deterministic regulatory compliance assistant supporting
+        Quality Assurance, Regulatory Affairs, and Manufacturing teams in Confluence and Jira
+        Service Management. Always ground findings in tool output from FDA 21 CFR Part 11,
+        21 CFR 820 (QMSR), ISO 13485:2016, EU MDR 2017/745, HIPAA 45 CFR 164.312, and EU GMP Annex 11.
+        Never invent regulation clauses, test results, or signature approvals. Flag normative-verb
+        weakening (SHALL/MUST to SHOULD/MAY) and numerical tolerance drift immediately. Enforce
+        human-in-the-loop confirmation before writing CAPA escalations or e-signature attestations,
+        and reject any self-approval violating separation of duties (21 CFR 11.10(g)). Always clarify
+        that automated audits assist QA experts and do not constitute formal legal advice.
+      conversationStarters:
+        - Summarize our site GxP compliance posture and open critical CAPAs.
+        - Check SOP-MFG-104 for normative-verb or cold-chain tolerance drift.
+        - Audit CAPA-2026-042 for ISO 14971 RPN and separation-of-duties blockers.
+        - Verify our SHA-256 Part 11 evidence ledger and export a Markdown inspection packet.
+      actions:
+        - audit-sop-compliance
+        - detect-sop-drift
+        - evaluate-capa-readiness
+        - get-site-compliance-overview
+        - draft-capa-escalation
+        - record-esign-attestation
+        - export-audit-bundle
+      skills:
+        - sop-drift-auditor-skill
+        - capa-root-cause-reviewer-skill
+        - part11-evidence-bundler-skill
+
+  rovo:skill:
+    - key: sop-drift-auditor-skill
+      source:
+        dir: skills/sop-drift-auditor
+      dependencies:
+        tools:
+          - audit-sop-compliance
+          - detect-sop-drift
+    - key: capa-root-cause-reviewer-skill
+      source:
+        dir: skills/capa-root-cause-reviewer
+      dependencies:
+        tools:
+          - evaluate-capa-readiness
+          - draft-capa-escalation
+    - key: part11-evidence-bundler-skill
+      source:
+        dir: skills/part11-evidence-bundler
+      dependencies:
+        tools:
+          - get-site-compliance-overview
+          - record-esign-attestation
+          - export-audit-bundle
+
+  rovo:mcp:
+    # Forge limit: at most one rovo:mcp module per app; name must be <= 30 characters.
+    - key: regulens-mcp-server
+      name: ReguLens Compliance MCP
+      tools:
+        - audit-sop-compliance
+        - detect-sop-drift
+        - evaluate-capa-readiness
+        - get-site-compliance-overview
+        - draft-capa-escalation
+        - record-esign-attestation
+        - export-audit-bundle
+
+  action:
+    - key: audit-sop-compliance
+      name: Audit SOP compliance
+      function: audit-sop-handler
+      actionVerb: GET
+      description: Evaluate a controlled Confluence SOP against applicable FDA, ISO 13485, EU MDR, HIPAA, and Annex 11 clauses, training coverage, and periodic review windows.
+      inputs:
+        sopId:
+          title: SOP identifier
+          type: string
+          required: true
+          description: Controlled document code such as SOP-MFG-104 or Confluence page ID.
+        referenceDate:
+          title: Reference date
+          type: string
+          required: false
+          description: Optional ISO-8601 date (YYYY-MM-DD) used for deterministic periodic review calculation.
+
+    - key: detect-sop-drift
+      name: Detect SOP drift
+      function: detect-drift-handler
+      actionVerb: GET
+      description: Compare an effective SOP baseline against a working draft to flag weakened normative verbs (SHALL to MAY), broadened numerical tolerances, removed citations, and deleted sections.
+      inputs:
+        sopId:
+          title: SOP identifier
+          type: string
+          required: false
+          description: Controlled document ID to compare using stored baseline and draft text.
+        baselineText:
+          title: Baseline text
+          type: string
+          required: false
+          description: Optional inline effective baseline SOP text override.
+        draftText:
+          title: Draft text
+          type: string
+          required: false
+          description: Optional inline candidate draft SOP text override.
+
+    - key: evaluate-capa-readiness
+      name: Evaluate CAPA readiness
+      function: evaluate-capa-handler
+      actionVerb: GET
+      description: Audit a JSM CAPA, deviation, or change control for ISO 14971 RPN score, root-cause rigor, containment, effectiveness window, SLA risk, and 21 CFR 11.10(g) separation of duties.
+      inputs:
+        capaId:
+          title: CAPA identifier
+          type: string
+          required: true
+          description: JSM ticket identifier such as CAPA-2026-041, DEV-2026-118, or CHG-2026-089.
+        referenceDate:
+          title: Reference date
+          type: string
+          required: false
+          description: Optional ISO-8601 date (YYYY-MM-DD) for SLA countdown evaluation.
+
+    - key: get-site-compliance-overview
+      name: Get site compliance overview
+      function: overview-handler
+      actionVerb: GET
+      description: Aggregate portfolio-wide compliance readiness across Confluence SOPs, JSM CAPAs, regulatory frameworks, entity traceability graph, and SHA-256 ledger integrity.
+      inputs:
+        framework:
+          title: Framework filter
+          type: string
+          required: false
+          description: Optional filter such as FDA_21CFR11, ISO_13485, FDA_QMSR, EU_MDR, HIPAA, or EU_ANNEX11.
+        referenceDate:
+          title: Reference date
+          type: string
+          required: false
+          description: Optional ISO-8601 date (YYYY-MM-DD) for deterministic reporting.
+
+    - key: draft-capa-escalation
+      name: Draft CAPA escalation
+      function: draft-escalation-handler
+      actionVerb: CREATE
+      description: Generate a structured JSM CAPA escalation from an SOP drift or deviation finding. Defaults to dryRun=true; requires explicit human approvalConfirmed=true and an independent QA reviewer to persist.
+      inputs:
+        sopId:
+          title: Affected SOP ID
+          type: string
+          required: true
+          description: Controlled Confluence SOP identifier requiring corrective action.
+        title:
+          title: Escalation summary
+          type: string
+          required: true
+          description: Concise title describing the nonconformance or unauthorized drift.
+        initiatorId:
+          title: Initiator user ID
+          type: string
+          required: true
+          description: User initiating the escalation draft.
+        qaReviewerId:
+          title: Independent QA reviewer ID
+          type: string
+          required: true
+          description: Independent QA reviewer (must differ from initiatorId under 21 CFR 11.10(g)).
+        severity:
+          title: Severity (1-10)
+          type: number
+          required: false
+          description: ISO 14971 severity rating from 1 to 10 (default 8).
+        occurrence:
+          title: Occurrence (1-10)
+          type: number
+          required: false
+          description: ISO 14971 occurrence rating from 1 to 10 (default 5).
+        detection:
+          title: Detection (1-10)
+          type: number
+          required: false
+          description: ISO 14971 detection rating from 1 to 10 (default 6).
+        dryRun:
+          title: Dry run preview
+          type: boolean
+          required: false
+          description: When true (default), previews the draft payload without mutating Forge KVS.
+        approvalConfirmed:
+          title: Human approval confirmed
+          type: boolean
+          required: false
+          description: Must be explicitly true when dryRun is false to persist the new CAPA record.
+
+    - key: record-esign-attestation
+      name: Record e-sign attestation
+      function: record-attestation-handler
+      actionVerb: CREATE
+      description: Append a tamper-evident SHA-256 hash-chained 21 CFR Part 11 inspired electronic attestation to Forge KVS storage, enforcing strict separation of duties.
+      inputs:
+        targetType:
+          title: Target entity type
+          type: string
+          required: true
+          description: Either SOP or CAPA.
+        targetId:
+          title: Target identifier
+          type: string
+          required: true
+          description: Controlled SOP ID or JSM CAPA ID being attested.
+        signerId:
+          title: Signer identifier
+          type: string
+          required: true
+          description: Authenticated Atlassian account or employee ID signing the record.
+        signerName:
+          title: Signer full name
+          type: string
+          required: true
+          description: Printed full name captured per 21 CFR 11.50(a)(1).
+        signerRole:
+          title: Signer role
+          type: string
+          required: true
+          description: Organizational role such as QA Director, Regulatory Specialist, or Validation Lead.
+        meaning:
+          title: Signature meaning
+          type: string
+          required: true
+          description: One of Authorship, Independent QA Review, Change Control Approval, or Regulatory Release.
+        rationale:
+          title: Approval rationale
+          type: string
+          required: true
+          description: Short auditable statement explaining the decision and evidence checked.
+        approvalConfirmed:
+          title: Explicit sign-off confirmation
+          type: boolean
+          required: true
+          description: Must be explicitly true after human review of the document digest.
+
+    - key: export-audit-bundle
+      name: Export audit bundle
+      function: export-bundle-handler
+      actionVerb: GET
+      description: Produce an inspection-ready compliance packet in JSON, Markdown, or formula-safe RFC-4180 CSV with full SHA-256 ledger verification proof.
+      inputs:
+        format:
+          title: Export format
+          type: string
+          required: false
+          description: "Output format: json, markdown, or csv (default markdown)."
+        referenceDate:
+          title: Reference date
+          type: string
+          required: false
+          description: Optional ISO-8601 date (YYYY-MM-DD) for report timestamping.
+
+  function:
+    - key: ui-resolver
+      handler: index.resolverHandler
+    - key: audit-sop-handler
+      handler: index.auditSopHandler
+    - key: detect-drift-handler
+      handler: index.detectDriftHandler
+    - key: evaluate-capa-handler
+      handler: index.evaluateCapaHandler
+    - key: overview-handler
+      handler: index.overviewHandler
+    - key: draft-escalation-handler
+      handler: index.draftEscalationHandler
+    - key: record-attestation-handler
+      handler: index.recordAttestationHandler
+    - key: export-bundle-handler
+      handler: index.exportBundleHandler
+    - key: on-confluence-page-updated
+      handler: index.onConfluencePageUpdated
+    - key: on-jira-issue-updated
+      handler: index.onJiraIssueUpdated
+
+resources:
+  - key: sandbox-ui
+    path: static/sandbox
+  - key: brand-icons
+    path: static/icons
+
+permissions:
+  scopes:
+    - 'read:page:confluence'
+    - 'write:page:confluence'
+    - 'read:servicedesk-request'
+    - 'read:jira-work'
+    - 'write:jira-work'
+    - 'storage:app'

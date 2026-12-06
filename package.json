@@ -1,0 +1,41 @@
+{
+  "name": "regulens-forge",
+  "version": "1.0.0",
+  "description": "Atlassian Forge & Rovo MCP compliance copilot for regulated life sciences, MedTech, and GxP manufacturing teams (Confluence SOP drift detection, JSM CAPA readiness gating, and SHA-256 Part 11 evidence chains).",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "main": "src/index.js",
+  "bin": {
+    "regulens": "./src/cli.mjs",
+    "regulens-mcp": "./src/mcp-server.mjs"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "mcp": "node src/mcp-server.mjs",
+    "mcp:http": "node src/mcp-server.mjs --http --port 4318",
+    "audit": "node src/cli.mjs overview",
+    "sync:sandbox": "node scripts/sync-sandbox.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "keywords": [
+    "atlassian-forge",
+    "rovo",
+    "mcp",
+    "confluence",
+    "jira-service-management",
+    "gxp",
+    "fda-21-cfr-part-11",
+    "iso-13485",
+    "capa",
+    "codegeist-2026"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/xianshishiyitouzhu-blip/regulens-forge.git"
+  },
+  "homepage": "https://xianshishiyitouzhu-blip.github.io/regulens-forge/",
+  "dependencies": {}
+}
